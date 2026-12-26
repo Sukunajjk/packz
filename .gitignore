@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+npm-debug.log*
+.packz.lock
+.packz-terminal-*/
+.packz-qa-*/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,30 @@
+{
+  "name": "packz",
+  "version": "0.1.0",
+  "description": "Diagnose npm peer conflicts, verify fixes and preview installs from the terminal or a coding agent.",
+  "type": "module",
+  "bin": {
+    "packz": "bin/packz.js"
+  },
+  "files": [
+    "agent",
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "start": "node bin/packz.js",
+    "test": "node --test",
+    "verify:package": "node scripts/verify-package.js"
+  },
+  "engines": {
+    "node": ">=20.17.0",
+    "npm": ">=10"
+  },
+  "keywords": [
+    "npm",
+    "cli",
+    "peer-dependencies",
+    "eresolve",
+    "dependency-resolution"
+  ]
+}

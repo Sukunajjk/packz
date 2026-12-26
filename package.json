@@ -2,6 +2,14 @@
   "name": "packz",
   "version": "0.1.0",
   "description": "Diagnose npm peer conflicts, verify fixes and preview installs from the terminal or a coding agent.",
+  "homepage": "https://github.com/Sukunajjk/packz#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sukunajjk/packz.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sukunajjk/packz/issues"
+  },
   "type": "module",
   "bin": {
     "packz": "bin/packz.js"

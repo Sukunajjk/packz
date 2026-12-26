@@ -1,16 +1,52 @@
-# Packz
+# ![Packz — Resolve npm peer conflicts](https://raw.githubusercontent.com/Sukunajjk/packz/main/.github/packz.png)
 
-Packz explains npm peer dependency conflicts, tries compatible releases against your project, and previews what an install would change. Use it interactively or get one JSON result for a coding agent or CI job.
+[![Packz checks](https://github.com/Sukunajjk/packz/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sukunajjk/packz/actions/workflows/ci.yml)
+&nbsp; [v0.1.0](https://github.com/Sukunajjk/packz/releases/tag/v0.1.0) · [Commands](#commands) · [Agent guide](agent/integration.md)
 
-## Try it from a checkout
+**Packz** explains why npm stopped with `ERESOLVE`. It checks whether the conflict already existed, tests candidate versions against your project, and previews the install. Use it interactively or get one JSON result for a coding agent or CI job.
 
-Use Node.js 20.17.0 or later with a compatible standard npm 10+ installation. Packz uses the resolver and registry client bundled with npm. You can run it directly from the repository.
+## Install and try it
+
+You’ll need Node.js 20.17.0 or later with a compatible npm 10+ installation. Packz uses the resolver bundled with npm.
+
+Download [packz-0.1.0.tgz](https://github.com/Sukunajjk/packz/releases/download/v0.1.0/packz-0.1.0.tgz), then run these commands in the download folder.
+
+```sh
+npm install --global ./packz-0.1.0.tgz
+packz demo
+```
+
+<details>
+<summary>Install directly from GitHub or run from source</summary>
+
+Install the release in one command.
+
+```sh
+npm install --global https://github.com/Sukunajjk/packz/releases/download/v0.1.0/packz-0.1.0.tgz
+```
+
+From a checkout, you can run the CLI directly or use `npm pack` to build the tarball.
 
 ```sh
 node bin/packz.js demo
+node bin/packz.js doctor --cwd /absolute/path/to/project
 ```
 
-The demo creates a temporary project, resolves a real conflict, and removes the project. It uses your npm registry and cache. A sample run produced these options.
+</details>
+
+## A real peer conflict
+
+`packz demo` creates a temporary project where `react-day-picker@8.10.1` requires `date-fns` in the range `^2.28.0 || ^3.0.0`, but the project uses 4.1.0. It checks the tree with your npm registry and cache, then removes the project. One run found two verified repairs.
+
+| If you need to keep | Package to change | From → To |
+| --- | --- | --- |
+| `date-fns` 4 | `react-day-picker` | 8.10.1 → 9.14.0 |
+| The v8 calendar API | `date-fns` | 4.1.0 → 3.6.0 |
+
+Both options cross a major version. Check the affected APIs and run your application tests after installing.
+
+<details>
+<summary>See the terminal output</summary>
 
 ```text
 Peer conflict  react-day-picker@8.10.1 needs date-fns ^2.28.0 || ^3.0.0
@@ -21,34 +57,22 @@ Verified with npm resolution
   2. date-fns  4.1.0 → 3.6.0  major version change
 ```
 
-Available releases can change. Both options above cross a major version, so check the affected APIs and run your application tests after choosing one.
-
-## Install from the local package
-
-To put `packz` on your PATH, run these commands in the checkout. Use the filename printed by `npm pack` if the version changes.
-
-```sh
-npm pack
-npm install --global ./packz-0.1.0.tgz
-packz --version
-```
-
-You can also use `node bin/packz.js doctor --cwd /absolute/path/to/project` from the checkout. The remaining examples use the installed command.
+</details>
 
 ## Resolve a conflict
 
-Run these commands in an npm project. Start with the existing graph, then check the proposed change.
+Start in your npm project. Check the existing dependency tree, then preview a proposed addition.
 
 ```sh
 packz doctor
 packz add zod --dry-run --details
 ```
 
-If the same conflict already exists, `packz fix` lists verified repairs. Enter a number to preview one, then type `y` or `yes` to install it. Enter cancels at either prompt. After repairing an existing conflict, retry the original add.
+**Existing conflict.** Run `packz fix --details`. Enter a number to preview a repair, then type `y` or `yes` to install it. Press Enter at either prompt to cancel. Retry the original add after repairing the project.
 
-If the requested add introduced the conflict, review the suggested `packz add` commands. They carry the original request forward with a compatible version. Check every package in a batch because `--save-exact` pins all requested versions.
+**New conflict.** Review the suggested `packz add` commands. They carry the original request forward with a compatible version. Check every package in a batch because `--save-exact` pins all requested versions.
 
-**Verified** means npm resolved the candidate dependency tree with strict peer checks. Packz checks a bounded set of stable releases for eligible direct or requested packages. A working resolution can still require application changes.
+**Verified** means npm resolved the candidate dependency tree with strict peer checks. Packz tries a limited set of stable releases for eligible direct or requested packages. A working resolution can still require application changes.
 
 ## Commands
 
